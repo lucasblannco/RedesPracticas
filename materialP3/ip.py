@@ -243,35 +243,6 @@ def initIP(interface, opts=None):
     return True
 
 
-def getCopiedIPOptions(options):
-    '''Obtiene las opciones que deben copiarse a los fragmentos siguientes. Es una función auxiliar. '''
-    copied = bytearray()
-    i = 0
-
-    while i < len(options):
-        kind = options[i]
-        # Fin de opciones
-        if kind == 0: 
-            break
-        # Opción de relleno de un byte
-        if kind == 1:
-            i += 1
-            continue
-
-        if i + 1 >= len(options):
-            return None
-        size = options[i + 1]
-        if size < 2 or i + size > len(options):
-            return None
-        # Bit que indica si debe copiarse
-        if kind & 0x80:
-            copied.extend(options[i:i + size])
-        i += size
-
-    copied.extend(b'\x00' * ((-len(copied)) % 4))
-    return bytes(copied)
-
-
 def sendIPDatagram(dstIP, data, protocol):
     '''
         Nombre: sendIPDatagram
@@ -304,10 +275,6 @@ def sendIPDatagram(dstIP, data, protocol):
     if len(options) > 40 or 20 + len(options) + len(data) > 65535:
         return False
 
-    copied_options = getCopiedIPOptions(options)
-    if copied_options is None:
-        return False
-
     # Si el destino está fuera de nuestra red, enviamos al gateway por defecto
     if (dstIP & netmask) == (myIP & netmask):
         next_hop = dstIP
@@ -327,7 +294,8 @@ def sendIPDatagram(dstIP, data, protocol):
     first = True
 
     while first or offset < len(data):
-        frag_options = options if first else copied_options
+        # Record Route solo se incluye en el primer fragmento.
+        frag_options = options if first else b''
         header_length = 20 + len(frag_options)
         max_data = MTU - header_length
         remaining = len(data) - offset
@@ -355,7 +323,7 @@ def sendIPDatagram(dstIP, data, protocol):
         ip_header = struct.pack(
             '!BBHHHBBHII',
             version_ihl, 1, total_length, IPID, flags_offset,
-            64, protocol, 0, myIP, dstIP
+            40, protocol, 0, myIP, dstIP
         ) + frag_options
 
         checksum = chksum(ip_header)
