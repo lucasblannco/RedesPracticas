@@ -15,18 +15,17 @@ import socket
 import struct
 import subprocess
 
-
 SIOCGIFMTU = 0x8921
 SIOCGIFNETMASK = 0x891b
 
-# Protocolo IP -> función que procesa sus datos (1: ICMP, 17: UDP).
-protocols = {}
-
+#Diccionario de protocolos. Las claves con los valores numéricos de protocolos de nivel superior a IP
+#por ejemplo (1, 6 o 17) y los valores son los nombres de las funciones de callback a ejecutar.
+protocols={}
+#Tamaño mínimo de la cabecera IP
 IP_MIN_HLEN = 20
+#Tamaño máximo de la cabecera IP
 IP_MAX_HLEN = 60
 
-
-# Estas cuatro funciones vienen implementadas en el material de la práctica.
 def chksum(msg):
     '''
         Nombre: chksum
@@ -133,7 +132,7 @@ def process_IP_datagram(us, header, data, srcMac):
         Retorno: Ninguno
     '''
 
-    # 1. Leer la cabecera fija de IPv4 (20 bytes).
+    # Leer la cabecera fija de ip 
     if len(data) < IP_MIN_HLEN:
         return
 
@@ -143,7 +142,7 @@ def process_IP_datagram(us, header, data, srcMac):
     version = version_ihl >> 4
     ihl = (version_ihl & 0x0F) * 4
 
-    # 2. Comprobar que la cabecera y el datagrama son válidos.
+    # Comprobar que la cabecera y el datagrama son validos
     if version != 4 or ihl < IP_MIN_HLEN or ihl > IP_MAX_HLEN:
         return
     if len(data) < ihl or total_length < ihl or total_length > len(data):
@@ -152,7 +151,7 @@ def process_IP_datagram(us, header, data, srcMac):
         logging.debug('Checksum IP incorrecto')
         return
 
-    # 3. Extraer las banderas y el desplazamiento del fragmento.
+    # Extraer las banderas y el desplazamiento del fragmento
     df = (flags_offset >> 14) & 1
     mf = (flags_offset >> 13) & 1
     offset = (flags_offset & 0x1FFF) * 8
@@ -166,11 +165,11 @@ def process_IP_datagram(us, header, data, srcMac):
     logging.debug('IP destino: %s', socket.inet_ntoa(struct.pack('!I', dstIP)))
     logging.debug('Protocolo: %d', protocol)
 
-    # No reensamblamos: los fragmentos posteriores al primero se descartan.
+    # No reensamblamos entonces los fragmentos que no tengan offset no los analizamos
     if offset != 0:
         return
 
-    # 4. Quitar la cabecera IP y pasar los datos al protocolo superior.
+    # Quitar la cabecera ip y pasar los datos al protocolo superior
     payload = data[ihl:total_length]
     if protocol in protocols:
         protocols[protocol](us, header, payload, srcIP)
@@ -223,6 +222,7 @@ def initIP(interface, opts=None):
     if initARP(interface) == -1:
         return False
 
+    # Obtenemos los datos
     myIP = getIP(interface)
     MTU = getMTU(interface)
     netmask = getNetmask(interface)
@@ -233,8 +233,10 @@ def initIP(interface, opts=None):
     except OSError:
         defaultGW = None
 
+    # Almacenamos el valor de options
     ipOpts = opts
 
+    # Registramos a nivel de Ethernet
     registerEthCallback(process_IP_datagram, 0x0800)
 
     IPID = 9 
@@ -242,15 +244,17 @@ def initIP(interface, opts=None):
 
 
 def getCopiedIPOptions(options):
-    '''Obtiene las opciones que deben copiarse a los fragmentos siguientes.'''
+    '''Obtiene las opciones que deben copiarse a los fragmentos siguientes. Es una función auxiliar. '''
     copied = bytearray()
     i = 0
 
     while i < len(options):
         kind = options[i]
-        if kind == 0:       # Fin de opciones.
+        # Fin de opciones
+        if kind == 0: 
             break
-        if kind == 1:       # Opción de relleno de un byte.
+        # Opción de relleno de un byte
+        if kind == 1:
             i += 1
             continue
 
@@ -259,8 +263,8 @@ def getCopiedIPOptions(options):
         size = options[i + 1]
         if size < 2 or i + size > len(options):
             return None
-
-        if kind & 0x80:     # Bit que indica si debe copiarse.
+        # Bit que indica si debe copiarse
+        if kind & 0x80:
             copied.extend(options[i:i + size])
         i += size
 
@@ -294,7 +298,7 @@ def sendIPDatagram(dstIP, data, protocol):
     '''
     global IPID
 
-    # 1. Preparar las opciones y comprobar el tamaño máximo de IPv4.
+    # Preparar las opciones y comprobar el tamaño máximo de la ip
     options = bytes(ipOpts) if ipOpts is not None else b''
     options += b'\x00' * ((-len(options)) % 4)
     if len(options) > 40 or 20 + len(options) + len(data) > 65535:
@@ -304,7 +308,7 @@ def sendIPDatagram(dstIP, data, protocol):
     if copied_options is None:
         return False
 
-    # 2. Si el destino está fuera de nuestra red, enviamos al gateway.
+    # Si el destino está fuera de nuestra red, enviamos al gateway por defecto
     if (dstIP & netmask) == (myIP & netmask):
         next_hop = dstIP
     else:
@@ -318,7 +322,7 @@ def sendIPDatagram(dstIP, data, protocol):
     if dst_mac is None:
         return False
 
-    # 3. Crear y enviar cada fragmento en el mismo bucle.
+    # Crear y enviar cada fragmento en el mismo bucle
     offset = 0
     first = True
 
@@ -332,7 +336,7 @@ def sendIPDatagram(dstIP, data, protocol):
             return False
 
         if remaining > max_data:
-            # Todos los fragmentos salvo el último llevan múltiplos de 8.
+            # Todos los fragmentos salvo el último llevan múltiplos de 8
             fragment_size = (max_data // 8) * 8
             if fragment_size == 0:
                 return False
@@ -343,7 +347,7 @@ def sendIPDatagram(dstIP, data, protocol):
 
         fragment_data = data[offset:offset + fragment_size]
 
-        # 4. Construir la cabecera IPv4 (checksum inicialmente a cero).
+        # Construir la cabecera IP (checksum inicialmente a cero)
         version_ihl = (4 << 4) | (header_length // 4)
         total_length = header_length + fragment_size
         flags_offset = (mf << 13) | (offset // 8)
@@ -354,7 +358,6 @@ def sendIPDatagram(dstIP, data, protocol):
             64, protocol, 0, myIP, dstIP
         ) + frag_options
 
-        # Se usa 'H', sin '!', porque así devuelve chksum su resultado.
         checksum = chksum(ip_header)
         ip_header = ip_header[:10] + struct.pack('H', checksum) + ip_header[12:]
 
@@ -365,6 +368,6 @@ def sendIPDatagram(dstIP, data, protocol):
         offset += fragment_size
         first = False
 
-    # Todos los fragmentos compartían IPID; se incrementa una sola vez.
+    # Todos los fragmentos compartían ipid luego lo incrementamos
     IPID = (IPID + 1) & 0xFFFF
     return True

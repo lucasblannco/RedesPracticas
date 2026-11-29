@@ -12,7 +12,6 @@ import time
 
 ICMP_PROTO = 1
 
-
 ICMP_ECHO_REQUEST_TYPE = 8
 ICMP_ECHO_REPLY_TYPE = 0
 
@@ -67,7 +66,7 @@ def process_ICMP_message(us, header, data, srcIp):
     logging.debug('ICMP Type: %d', icmp_type)
     logging.debug('ICMP Code: %d', code)
 
-    # Si recibimos un Echo Request, enviar un Echo Reply
+    # Si recibimos un request, enviar el reply
     if icmp_type == ICMP_ECHO_REQUEST_TYPE:
 
         icmp_data = data[8:]
@@ -81,10 +80,10 @@ def process_ICMP_message(us, header, data, srcIp):
             srcIp
         )
 
-    # Si recibimos un Echo Reply, calcular el RTT
+    # Si recibimos un reply, calcular el RTT
     elif icmp_type == ICMP_ECHO_REPLY_TYPE:
 
-        # Buscar el tiempo de envío del Echo Request
+        # Buscar el tiempo de envio del request
         key = (srcIp, icmp_id, icmp_seqnum)
 
         with timeLock:
@@ -132,7 +131,7 @@ def sendICMPMessage(data, type, code, icmp_id, icmp_seqnum, dstIP):
           
     '''
 
-    # Comprobar que el tipo de mensaje está soportado
+    # Comprobar si el tipo de mensaje está soportado
     if type != ICMP_ECHO_REQUEST_TYPE and type != ICMP_ECHO_REPLY_TYPE:
         return False
 
@@ -146,7 +145,7 @@ def sendICMPMessage(data, type, code, icmp_id, icmp_seqnum, dstIP):
     checksum = chksum(icmp_message)
     icmp_message = icmp_message[:2] + struct.pack('H', checksum) + icmp_message[4:]
 
-    # Si enviamos un Echo Request, guardar el tiempo de envío
+    # Si enviamos un request, guardar el tiempo de envio
     if type == ICMP_ECHO_REQUEST_TYPE:
         with timeLock:
             icmp_send_times[(dstIP, icmp_id, icmp_seqnum)] = time.time()
