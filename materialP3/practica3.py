@@ -173,10 +173,10 @@ if __name__ == "__main__":
 
         try:
             msg = input(
-                '\n\tIntroduzca opcion:\n'
-                '\t1. Enviar ping\n'
-                '\t2. Enviar datagrama UDP\n'
-                '\tq. Salir\n'
+                '\n\t0x16'
+                '\n\tIntroduzca opcion:'
+                '\n\t1.Enviar ping'
+                '\n\t2.Enviar datagrama UDP:'
             )
 
             if msg == 'q':
