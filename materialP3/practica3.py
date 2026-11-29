@@ -1,31 +1,34 @@
-'''
-    practica3.py
-    Envía datagramas UDP o ICMP sobre protocolo IP.
+"""
+practica3.py
+Envía datagramas UDP o ICMP sobre protocolo IP.
 
-    Autor: Javier Ramos <javier.ramos@uam.es>
-    2022 EPS-UAM
-'''
+Autor: Javier Ramos <javier.ramos@uam.es>
+2022 EPS-UAM
+"""
 
-from udp import initUDP, sendUDPDatagram
-from icmp import initICMP, sendICMPMessage
-from ip import initIP
-from ethernet import startEthernetLevel, stopEthernetLevel
+from udp import *
+from icmp import *
 
 import sys
+import binascii
+import signal
 import argparse
 import struct
+from argparse import RawTextHelpFormatter
+import time
 import logging
 import socket
 
-from argparse import RawTextHelpFormatter
-
-
 DST_PORT = 53
+
 ICMP_ECHO_REQUEST_TYPE = 8
 ICMP_ECHO_REQUEST_CODE = 0
+
+# TODO: Cambiar ICMP_ID según enunciado
 ICMP_ID = 9
 
 ipRROption = bytes([7, 11, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+
 
 
 if __name__ == "__main__":
