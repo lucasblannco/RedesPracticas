@@ -1,0 +1,37 @@
+PRÁCTICA 3 — ARCHIVOS FINALES CON COMENTARIOS DEL PROFESOR
+
+Archivos incluidos:
+    practica3.py
+    ip.py
+    udp.py
+    icmp.py
+    ethernet.py
+    arp.py
+    rc1_pcap.py
+
+Se ha utilizado como base la última versión de los siete archivos enviada
+por el alumno el 29/11/2026.
+
+De materialP3v2.zip, la plantilla original de Javier Ramos, se han
+recuperado las descripciones completas de las funciones de ip.py, udp.py
+e icmp.py (Nombre, Descripción, Argumentos, Retorno y tareas previstas).
+
+En ethernet.py y arp.py se conservan las descripciones del profesor que ya
+contenían los archivos finales.
+
+La biblioteca rc1_pcap.py se ha mantenido tal cual: su archivo original
+no contiene ese formato de docstrings de funciones. practica3.py tampoco
+contiene definiciones de función que requieran esos bloques.
+
+La función auxiliar getCopiedIPOptions de ip.py tampoco existía en el
+material original y mantiene su explicación actual. ARPgratuito de arp.py
+es asimismo una función añadida y no tiene un comentario original para
+recuperar.
+
+NO se ha cambiado el comportamiento de ninguna función ni los valores de
+las constantes, parámetros o instrucciones del proyecto. La comprobación
+de sintaxis de los siete módulos se ha completado correctamente.
+
+Para usarlos en Ubuntu/Mininet, descomprime este paquete directamente en
+tu carpeta de práctica. Los nombres de archivo ya están preparados para
+las importaciones `from ip import ...`, `from ethernet import ...`, etc.
