@@ -1,0 +1,50 @@
+
+Autores: Alina Datsko Yaskerska
+         Lucas Manuel Blanco Rodríguez
+
+Grupo: 1301
+Pareja: 09
+
+Funcionalidades realizadas:
+
+1. Normativa de entrega: Realizado
+
+Entregamos todos los archivos solicitados y este leeme.txt en el ZIP con el nombre correspondiente. Hemos comprobado que se incluyen todos los archivos necesarios para ejecutar la práctica.
+
+2. Fichero leeme.txt: Realizado
+
+Incluimos los autores, las funcionalidades realizadas, las pruebas y los archivos entregados. También explicamos brevemente cómo hemos implementado y comprobado cada apartado.
+
+3. Enviar y recibir UDP sin opciones ni fragmentación: Realizado
+
+Lo probamos entre h1 y h2 y comprobamos en Wireshark que se enviaban correctamente los datagramas UDP. Para ello utilizamos sendUDPDatagram para construirlos y process_UDP_datagram para extraer los campos de la cabecera y mostrar los datos recibidos.
+
+4. Enviar y recibir ICMP sin opciones ni fragmentación: Realizado
+
+Implementamos Echo Request y Echo Reply. Comprobamos su funcionamiento entre los hosts y también utilizando el ping de Linux. Además, verificamos que las respuestas mantenían el identificador, el número de secuencia y los datos del mensaje original.
+
+5. Enviar y recibir ICMP con opciones IP: Realizado
+
+Utilizamos --addOptions para añadir Record Route. Comprobamos el funcionamiento y que la cabecera IP incluía las opciones. También tuvimos en cuenta el campo IHL para separar correctamente la cabecera IP de los datos ICMP recibidos.
+
+6. Enviar y recibir ICMP con un tamaño determinado: Realizado
+
+Añadimos --icmpsize para elegir el tamaño del mensaje ICMP. El programa calcula los bytes de datos necesarios restando los 8 bytes de cabecera y los rellena con letras de la A a la Z. Probamos distintos tamaños y comprobamos su funcionamiento.
+
+7. Enviar UDP con fragmentación: Realizado
+
+Reducimos la MTU a 600 bytes y enviamos 3000 bytes de datos. En Wireshark vimos los seis fragmentos y comprobamos sus offsets. Para realizar la fragmentación calculamos cuántos datos cabían en cada fragmento, manteniendo el mismo IPID y ajustando el campo MF.
+
+8. Enviar UDP con fragmentación y opciones IP: Realizado
+
+Probamos la fragmentación utilizando --addOptions. El programa añade las opciones a los fragmentos y calcula su tamaño teniendo en cuenta la cabecera IP. También comprobamos que los campos MF y offset se ajustaban correctamente al dividir el datagrama.
+
+9. Enviar UDP fuera de la subred: Realizado
+
+Enviamos un datagrama desde 10.0.0.1 hacia 8.8.8.8 y comprobamos que se utilizaba la MAC del gateway 10.0.0.3. Para ello comparamos las direcciones IP utilizando la máscara de red y, al estar el destino fuera de nuestra subred, resolvimos mediante ARP la dirección MAC del gateway.
+
+Comentarios:
+
+No hemos implementado el reensamblado de fragmentos IP recibidos porque el enunciado indica que debemos descartar los que tengan offset distinto de cero.
+
+
