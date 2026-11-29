@@ -8,7 +8,6 @@
 from ip import *
 from threading import Lock
 import struct
-import time
 
 ICMP_PROTO = 1
 

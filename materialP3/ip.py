@@ -6,13 +6,9 @@
     2022 EPS-UAM
 '''
 
-from ethernet import registerEthCallback, sendEthernetFrame
-from arp import initARP, getIP, ARPResolution
+from ethernet import *
+from arp import *
 from fcntl import ioctl
-import fcntl
-import logging
-import socket
-import struct
 import subprocess
 
 SIOCGIFMTU = 0x8921

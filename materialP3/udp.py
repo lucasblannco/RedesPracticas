@@ -5,9 +5,7 @@
     Autor: Javier Ramos <javier.ramos@uam.es>
     2022 EPS-UAM
 '''
-from ip import registerIPProtocol, sendIPDatagram
-import socket
-import logging
+from ip import *
 import struct
 
 UDP_HLEN = 8

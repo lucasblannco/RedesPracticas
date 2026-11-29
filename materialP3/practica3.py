@@ -1,10 +1,10 @@
-"""
+'''
 practica3.py
 Envía datagramas UDP o ICMP sobre protocolo IP.
 
 Autor: Javier Ramos <javier.ramos@uam.es>
 2022 EPS-UAM
-"""
+'''
 
 from udp import *
 from icmp import *
@@ -19,6 +19,7 @@ import time
 import logging
 import socket
 
+
 DST_PORT = 53
 
 ICMP_ECHO_REQUEST_TYPE = 8
@@ -28,8 +29,6 @@ ICMP_ECHO_REQUEST_CODE = 0
 ICMP_ID = 9
 
 ipRROption = bytes([7, 11, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-
-
 
 if __name__ == "__main__":
 
