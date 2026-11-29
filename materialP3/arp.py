@@ -5,7 +5,18 @@ Autor: Javier Ramos <javier.ramos@uam.es>
 2019 EPS-UAM
 """
 
-from ethernet import *
+from ethernet import getHwAddr, registerEthCallback, sendEthernetFrame
+from rc1_pcap import pcap_pkthdr
+
+import ctypes
+import logging
+import socket
+import struct
+import fcntl
+import time
+
+from threading import Lock
+from expiringdict import ExpiringDict
 import logging
 import socket
 import struct

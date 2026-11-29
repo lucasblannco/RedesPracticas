@@ -5,7 +5,9 @@
     Autor: Javier Ramos <javier.ramos@uam.es>
     2022 EPS-UAM
 '''
-from ip import *
+from ip import registerIPProtocol, sendIPDatagram
+import socket
+import logging
 import struct
 
 UDP_HLEN = 8
@@ -27,90 +29,44 @@ def getUDPSourcePort():
     s.close()
     return portNum
 
-def process_UDP_datagram(us,header,data,srcIP):
-    '''
-        Nombre: process_UDP_datagram
-        Descripción: Esta función procesa un datagrama UDP. Esta función se ejecutará por cada datagrama IP que contenga
-        un 17 en el campo protocolo de IP
-        Esta función debe realizar, al menos, las siguientes tareas:
-            -Extraer los campos de la cabecera UDP
-            -Loggear (usando logging.debug) los siguientes campos:
-                -Puerto origen
-                -Puerto destino
-                -Datos contenidos en el datagrama UDP
+def process_UDP_datagram(us, header, data, srcIP):
 
-        Argumentos:
-            -us: son los datos de usuarios pasados por pcap_loop (en nuestro caso este valor será siempre None)
-            -header: estructura pcap_pkthdr que contiene los campos len, caplen y ts.
-            -data: array de bytes con el conenido del datagrama UDP
-            -srcIP: dirección IP que ha enviado el datagrama actual.
-        Retorno: Ninguno  
-    '''
+    # Comprobar que tenemos al menos los 8 bytes de cabecera UDP
+    if len(data) < UDP_HLEN:
+        return
 
-    # Comprobamos que los datos recibidos contienen al menos la cabecera UDP
-    if len(data) < UDP_HLEN: return
+    # Extraer los campos de la cabecera UDP
+    srcPort, dstPort, udp_length, checksum = struct.unpack('!HHHH', data[:8])
 
-    # Extraemos los campos de la cabecera UDP
-    srcPort = int.from_bytes(data[0:2], "big")
-    dstPort = int.from_bytes(data[2:4], "big")
-    length = int.from_bytes(data[4:6], "big")
-    checksum = int.from_bytes(data[6:8], "big")
-    payload = data[UDP_HLEN:length]
+    # Extraer los datos, quitando la cabecera UDP
+    udp_data = data[8:]
 
-    #Mostramos los campos solicitados por pantalla en modo debug
-    logging.debug(f"UDP: srcPort={srcPort} dstPort={dstPort} data={payload}")
+    # Mostrar la información solicitada
+    logging.debug('Puerto origen UDP: %d', srcPort)
+    logging.debug('Puerto destino UDP: %d', dstPort)
+    logging.debug('Datos UDP: %s', udp_data)
 
 
-def sendUDPDatagram(data,dstPort,dstIP):
-    '''
-        Nombre: sendUDPDatagram
-        Descripción: Esta función construye un datagrama UDP y lo envía
-        Esta función debe realizar, al menos, las siguientes tareas:
-            -Construir la cabecera UDP:
-                -El puerto origen lo obtendremos llamando a getUDPSourcePort
-                -El valor de checksum lo pondremos siempre a 0
-            -Añadir los datos
-            -Enviar el datagrama resultante llamando a sendIPDatagram
+def sendUDPDatagram(data, dstPort, dstIP):
 
-        Argumentos:
-            -data: array de bytes con los datos a incluir como payload en el datagrama UDP
-            -dstPort: entero de 16 bits que indica el número de puerto destino a usar
-            -dstIP: entero de 32 bits con la IP destino del datagrama UDP
-        Retorno: True o False en función de si se ha enviado el datagrama correctamente o no
-          
-    '''
-    
-    # Obtenemos un puerto origen libre de la máquina actual
-    puertoOrigen = getUDPSourcePort()
+    # Obtener un puerto origen disponible
+    srcPort = getUDPSourcePort()
 
-    # Calculamos la longitud total del datagrama UDP (cabecera + datos)
-    longitud = UDP_HLEN + len(data)
+    # Calcular la longitud total del datagrama UDP
+    udp_length = UDP_HLEN + len(data)
 
-    #Construimos la cabecera UDP. El checksum siempre a 0
-    udp_datagram = puertoOrigen.to_bytes(2, "big")
-    udp_datagram += dstPort.to_bytes(2, "big")
-    udp_datagram += longitud.to_bytes(2, "big")
-    udp_datagram += bytes(2)
+    if udp_length > 65535:
+        return False
 
-    # Añadimos los datos
-    udp_datagram += data
+    # Construir la cabecera UDP
+    udp_header = struct.pack('!HHHH', srcPort, dstPort, udp_length, 0)
 
-    # Enviamos el datagrama resultante usando el nivel IP (protocolo 17)
+    # Añadir los datos a la cabecera
+    udp_datagram = udp_header + data
+
+    # Enviar el datagrama UDP mediante IP
     return sendIPDatagram(dstIP, udp_datagram, UDP_PROTO)
 
 
-
 def initUDP():
-    '''
-        Nombre: initUDP
-        Descripción: Esta función inicializa el nivel UDP
-        Esta función debe realizar, al menos, las siguientes tareas:
-            -Registrar (llamando a registerIPProtocol) la función process_UDP_datagram con el valor de protocolo 17
-
-        Argumentos:
-            -Ninguno
-        Retorno: Ninguno
-          
-    '''
-    # Registramos el nivel UDP en la tabla de protocolos de nivel superior de IP
     registerIPProtocol(process_UDP_datagram, UDP_PROTO)
