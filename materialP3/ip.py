@@ -294,8 +294,8 @@ def sendIPDatagram(dstIP, data, protocol):
     first = True
 
     while first or offset < len(data):
-        # Record Route solo se incluye en el primer fragmento.
-        frag_options = options if first else b''
+        # Incluimos las opciones IP en cada fragmento, si las hay.
+        frag_options = options
         header_length = 20 + len(frag_options)
         max_data = MTU - header_length
         remaining = len(data) - offset
