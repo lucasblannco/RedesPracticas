@@ -32,7 +32,7 @@ if __name__ == "__main__":
 
     ICMP_SEQNUM = 0
 
-    # 1. Configurar argumentos del programa
+    # Configurar argumentos del programa
     parser = argparse.ArgumentParser(
         description='Envía datagramas UDP o mensajes ICMP con diferentes opciones',
         formatter_class=RawTextHelpFormatter
@@ -84,7 +84,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    # 2. Configurar logging
+    # Configurar logging
     if args.debug:
         logging.basicConfig(
             level=logging.DEBUG,
@@ -96,7 +96,7 @@ if __name__ == "__main__":
             format='[%(asctime)s %(levelname)s]\t%(message)s'
         )
 
-    # 3. Comprobar argumentos obligatorios
+    # Comprobar argumentos obligatorios
     if args.interface is False:
         logging.error('No se ha especificado interfaz')
         parser.print_help()
@@ -107,13 +107,13 @@ if __name__ == "__main__":
         parser.print_help()
         sys.exit(-1)
 
-    # 4. Preparar opciones IP
+    # Preparar opciones IP
     ipOpts = None
 
     if args.addOptions:
         ipOpts = ipRROption
 
-    # 5. Preparar datos UDP
+    # Preparar datos UDP
     udp_data = bytes([
         0, 6, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0,
         3, 0x77, 0x77, 0x77,
@@ -130,7 +130,7 @@ if __name__ == "__main__":
             # Pasamos los datos de cadena a bytes
             udp_data = data.encode()
 
-    # 6. Preparar datos ICMP
+    # Preparar datos ICMP
     icmp_data = b'ABCDEFGHIJKL'
 
     if args.icmpsize is not None:
@@ -155,7 +155,7 @@ if __name__ == "__main__":
             alphabet[i % 26] for i in range(data_size)
         )
 
-    # 7. Inicializar los protocolos
+    # Inicializar los protocolos
     startEthernetLevel(args.interface)
 
     initICMP()
@@ -168,7 +168,7 @@ if __name__ == "__main__":
     # Convertir la IP destino a un entero de 32 bits
     dstIP = struct.unpack('!I', socket.inet_aton(args.dstIP))[0]
 
-    # 8. Menú principal
+    # Menú principal
     while True:
 
         try:
@@ -207,6 +207,6 @@ if __name__ == "__main__":
             print('\n')
             break
 
-    # 9. Cerrar el nivel Ethernet
+    # Cerrar el nivel Ethernet
     logging.info('Cerrando ....')
     stopEthernetLevel()

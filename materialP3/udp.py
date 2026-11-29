@@ -50,11 +50,11 @@ def process_UDP_datagram(us, header, data, srcIP):
           
     '''
 
-    # Comprobar que tenemos al menos los 8 bytes de cabecera UDP
+    # Comprobamos que tenemos por lo menos los 8 bytes de cabecera UDP
     if len(data) < UDP_HLEN:
         return
 
-    # Extraer los campos de la cabecera UDP
+    # Extraer los campos de la cabecera udp
     srcPort, dstPort, udp_length, checksum = struct.unpack('!HHHH', data[:8])
 
     # Extraer los datos, quitando la cabecera UDP
@@ -86,7 +86,7 @@ def sendUDPDatagram(data, dstPort, dstIP):
           
     '''
 
-    # Obtener un puerto origen disponible
+    # Cogemos un puerto origen disponible
     srcPort = getUDPSourcePort()
 
     # Calcular la longitud total del datagrama UDP
